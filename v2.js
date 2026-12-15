@@ -7,8 +7,8 @@ const WA = ($('.wa') || {}).href || 'https://wa.me/971586391275';
 const WA_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.3.8 3.2.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.4-.2Z"/></svg>';
 
 const T = {
-  es: { idea1: 'Todo proyecto nace como una idea.', idea2: 'Yo la convierto en código que trabaja.', idea_k: '// idea.ts', swipe: 'Desliza', see: 'Ver caso', challenge: 'El reto', built: 'Lo que construí', live: 'Ver sitio en vivo', next: 'Siguiente', close: 'Cerrar', talk: 'Hablemos', home: 'Inicio', work: 'Proyectos', contact: 'Contacto', open: 'Abrir caso de' },
-  en: { idea1: 'Every project starts as an idea.', idea2: 'I turn it into code that works.', idea_k: '// idea.ts', swipe: 'Swipe', see: 'View case', challenge: 'The challenge', built: 'What I built', live: 'Visit live site', next: 'Next', close: 'Close', talk: "Let's talk", home: 'Home', work: 'Work', contact: 'Contact', open: 'Open case:' },
+  es: { idea1: 'Todo proyecto nace como una idea.', idea2: 'Yo la convierto en código que trabaja.', idea_k: '// idea.ts', swipe: 'Desliza', see: 'Ver caso', challenge: 'El reto', built: 'Lo que construí', live: 'Ver sitio en vivo', next: 'Siguiente', close: 'Cerrar', talk: 'Hablemos', home: 'Inicio', work: 'Proyectos', contact: 'Contacto', open: 'Abrir caso de', v_title: 'Clientes', v_kicker: 'Lo que dijeron', v_note: 'Resumido de las reseñas de mis clientes.' },
+  en: { idea1: 'Every project starts as an idea.', idea2: 'I turn it into code that works.', idea_k: '// idea.ts', swipe: 'Swipe', see: 'View case', challenge: 'The challenge', built: 'What I built', live: 'Visit live site', next: 'Next', close: 'Close', talk: "Let's talk", home: 'Home', work: 'Work', contact: 'Contact', open: 'Open case:', v_title: 'Clients', v_kicker: 'What they said', v_note: "Summarized from my clients' reviews." },
 };
 
 const P = [
@@ -151,6 +151,21 @@ cScroll.addEventListener('touchend', e => { if (sy != null && e.changedTouches[0
 const deep = location.hash.match(/^#caso-(\w+)/);
 if (deep && byId(deep[1])) { history.replaceState({ caso: deep[1] }, '', location.hash); setTimeout(() => openCase(deep[1], null, false), 1400); }
 
+
+/* ---------- Testimonios (resumen de reseñas reales) ---------- */
+const V = [
+  { id: 'rotor', stars: 5, es: { t: 'Página muy rápida. Un proyecto profesional y consolidado, entregado en muy poco tiempo.', who: 'Rotor Wing Services · Aviación' }, en: { t: 'A very fast website. A professional, solid project delivered in very little time.', who: 'Rotor Wing Services · Aviation' } },
+  { id: 'academy', es: { t: 'Un proyecto entregado muy rápido, con un streaming de video excelente.', who: 'Academy Alpha Trading · Educación' }, en: { t: 'A project delivered very fast, with excellent video streaming.', who: 'Academy Alpha Trading · Education' } },
+];
+const scallop = (() => { const n = 16, R = 50, a = 2.6; let d = ''; for (let i = 0; i <= 360; i += 2) { const t = i * Math.PI / 180, r = R - a + a * Math.cos(n * t); d += (i ? 'L' : 'M') + (50 + r * Math.cos(t)).toFixed(2) + ' ' + (50 + r * Math.sin(t)).toFixed(2); } return d + 'Z'; })();
+const vs = document.createElement('section');
+vs.className = 'voices gutter'; vs.id = 'clientes';
+vs.innerHTML = `<div class="head"><h2 data-v="v_title">Clientes</h2><span class="mono" data-v="v_kicker">Lo que dijeron</span></div><div class="vgrid">${V.map(v => `<figure class="vcard" data-vid="${v.id}" style="margin:0"><svg class="scal" viewBox="0 0 100 100" aria-hidden="true"><path d="${scallop}"/></svg><div class="vin">${v.stars ? `<span class="stars" aria-label="${v.stars} de 5">★★★★★<small>${v.stars}/5</small></span>` : ''}<p class="vtext"></p><figcaption class="vwho"></figcaption></div></figure>`).join('')}</div><p class="vnote" data-v="v_note">Resumido de las reseñas de mis clientes.</p>`;
+$('main').appendChild(vs);
+const vio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); vio.unobserve(e.target); } }), { threshold: .3 });
+$$('.vcard', vs).forEach(c => vio.observe(c));
+const fillVoices = L => $$('.vcard', vs).forEach((c, i) => { $('.vtext', c).textContent = V[i][L].t; $('.vwho', c).textContent = V[i][L].who; });
+
 /* ---------- Hablemos ---------- */
 const talk = $('#talk'); talk.href = WA;
 new IntersectionObserver(([e]) => { if (e.isIntersecting) talk.classList.add('in'); }, { threshold: .4 }).observe(talk);
@@ -180,6 +195,7 @@ const applyLang = () => {
   $$('[data-v]').forEach(el => { if (t[el.dataset.v]) el.textContent = t[el.dataset.v]; });
   $$('[data-pk]').forEach(el => { el.textContent = byId(el.dataset.pk)[L].kind; });
   icards.forEach((c, i) => c.setAttribute('aria-label', t.open + ' ' + P[i].name));
+  fillVoices(L);
   if (typedOnce) typeIt();
   if (current) fill(current);
   placePill();

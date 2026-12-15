@@ -115,3 +115,23 @@ body.locked .dock{transform:translate(-50%,140%)}
 .dock .dock-wa svg{width:19px;height:19px}
 footer{padding-bottom:calc(90px + env(safe-area-inset-bottom,0px))}
 }
+
+/* ---- Testimonios en sellos ondulados ---- */
+.voices{padding-block:clamp(64px,9vw,120px) clamp(40px,6vw,80px);overflow:hidden}
+.voices .head{margin-bottom:clamp(28px,4vw,44px)}
+.vgrid{display:grid;gap:clamp(18px,3vw,36px);justify-items:center}
+@media (min-width:761px){.vgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.vcard{position:relative;box-sizing:border-box;width:min(86vw,420px);aspect-ratio:1;display:grid;place-items:center;text-align:center;padding:17%;color:var(--bone);transform:scale(.6) rotate(var(--r0,-20deg));opacity:0;transition:transform 1.1s cubic-bezier(.34,1.45,.64,1),opacity .6s var(--ease)}
+.vcard.in{transform:rotate(var(--r,0deg));opacity:1}
+.vcard:nth-child(2){--r:3deg;--r0:20deg;color:var(--ink);transition-delay:.15s}
+.vcard:nth-child(1){--r:-3deg}
+.vcard svg.scal{position:absolute;inset:0;width:100%;height:100%;z-index:-1;overflow:visible;animation:spin 60s linear infinite}
+.vcard:nth-child(1) .scal path{fill:var(--ink)}
+.vcard:nth-child(2) .scal path{fill:var(--bone);stroke:var(--line);stroke-width:.6}
+.vcard{isolation:isolate}
+.vin{display:flex;flex-direction:column;align-items:center;gap:12px}
+.stars{display:flex;align-items:center;gap:3px;color:#F5B83D;font-size:17px;letter-spacing:1px}
+.stars small{font-family:var(--f-mono);font-size:11px;color:inherit;opacity:.85;margin-left:6px}
+.vtext{margin:0;font-family:var(--f-serif);font-size:clamp(19px,5.2vw,25px);line-height:1.3;letter-spacing:-.005em;text-wrap:balance}
+.vwho{font-family:var(--f-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;opacity:.7}
+.vnote{margin:clamp(20px,3vw,32px) 0 0;text-align:center;font-size:13px;color:var(--mute)}
