@@ -170,3 +170,7 @@ footer .mono,.foot .mono{color:var(--mute)!important}
 .hero-code{margin-top:4svh}
 .hero-body{padding-block:0 3svh}
 }
+@media (max-width:760px){
+.hero-body{flex:0 0 auto;align-items:flex-start;padding-block:5svh 0}
+.hero .scroll-hint{margin-top:auto;padding-top:4svh}
+}
