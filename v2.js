@@ -31,6 +31,21 @@ const P = [
 const img = id => '/img/' + id + '.webp';
 const byId = id => P.find(p => p.id === id);
 
+/* ---------- Hero: saludo gigante, palabras que suben ---------- */
+const heroEl = $('#top'), hintEl = $('#scrollHint');
+if (hintEl && heroEl) heroEl.appendChild(hintEl);            // botón de scroll abajo y centrado
+const splitHero = () => {
+  let d = 0;
+  ['hi', 'port'].forEach(k => {
+    const el = $(`.intro-big [data-x="${k}"]`); if (!el) return;
+    el.innerHTML = el.textContent.trim().split(/\s+/).map(w => `<span class="m"><span class="wi" style="--d:${d++}">${w}</span></span>`).join(' ');
+  });
+  const port = $('.intro-big [data-x="port"]'); if (port) port.insertAdjacentHTML('beforeend', '<span class="caret"></span>');
+};
+const big = $('.intro-big');
+const heroFx = () => { if (!big) return; const y = Math.min(scrollY, innerHeight); big.style.transform = `translate3d(0,${(y * .18).toFixed(1)}px,0)`; big.style.opacity = (1 - y / innerHeight * .9).toFixed(3); };
+addEventListener('scroll', () => requestAnimationFrame(heroFx), { passive: true });
+
 /* ---------- Proyectos: cartas que se apilan (celular) ---------- */
 const work = $('#proyectos'), rows = $('.rows', work);
 const ps = document.createElement('div'); ps.className = 'pstack';
@@ -178,6 +193,7 @@ const applyLang = () => {
   $$('[data-pk]').forEach(el => { el.textContent = byId(el.dataset.pk)[L].kind; });
   fillVoices(L);
   splitTalk();
+  splitHero();
   if (current) fill(current);
   placePill();
 };
