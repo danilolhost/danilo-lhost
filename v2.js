@@ -31,58 +31,29 @@ const P = [
 const img = id => '/img/' + id + '.webp';
 const byId = id => P.find(p => p.id === id);
 
-/* ---------- Tarjetas flotando ---------- */
-const idea = $('#idea'), cardsBox = $('#ideaCards');
-cardsBox.innerHTML = P.map((p, i) => `<button type="button" class="icard c${i + 1}" data-case="${p.id}" data-speed="${[.22, -.18, .3, -.26, .14][i]}" aria-label="${p.name}"><span class="fl"><img src="${img(p.id)}" alt="" width="540" height="1080" decoding="async"></span><span class="tag">${p.name.split(' ')[0]}</span></button>`).join('');
-const icards = $$('.icard', cardsBox);
-
-/* ---------- Frase a máquina ---------- */
-const typeEl = $('#ideaType'), two = $('#ideaTwo');
-let typeTimer = null, typedOnce = false;
-const typeIt = () => {
-  clearInterval(typeTimer); two.classList.remove('on');
-  const txt = T[lang()].idea1; let n = 0;
-  typeTimer = setInterval(() => {
-    n++; typeEl.innerHTML = txt.slice(0, n).replace(/&/g, '&amp;').replace(/</g, '&lt;') + '<span class="caret"></span>';
-    if (n >= txt.length) { clearInterval(typeTimer); setTimeout(() => two.classList.add('on'), 250); }
-  }, 55);
-};
-typeEl.innerHTML = '<span class="caret"></span>';
-new IntersectionObserver(([e]) => {
-  if (e.isIntersecting) { idea.classList.add('in'); if (!typedOnce) { typedOnce = true; typeIt(); } }
-}, { threshold: .3 }).observe(idea);
-
-/* Parallax con el scroll y la inclinación del celular */
-let tiltX = 0, tiltY = 0;
-addEventListener('deviceorientation', e => { if (e.gamma == null) return; tiltX = clamp(e.gamma / 30, -1, 1); tiltY = clamp((e.beta - 45) / 30, -1, 1); }, { passive: true });
-const fx = () => {
-  const r = idea.getBoundingClientRect();
-  if (r.bottom > 0 && r.top < innerHeight) {
-    const p = (r.top + r.height / 2 - innerHeight / 2) / innerHeight;
-    icards.forEach(c => { const s = +c.dataset.speed; c.style.setProperty('--py', (p * s * 220).toFixed(1) + 'px'); c.style.marginTop = (tiltY * s * 40).toFixed(1) + 'px'; c.style.translate = (tiltX * s * 60).toFixed(1) + 'px 0'; });
-  }
-  requestAnimationFrame(fx);
-};
-requestAnimationFrame(fx);
-
-/* ---------- Mazo de proyectos (celular) ---------- */
+/* ---------- Proyectos: cartas que se apilan (celular) ---------- */
 const work = $('#proyectos'), rows = $('.rows', work);
-const wrap = document.createElement('div'); wrap.className = 'deck-wrap';
-wrap.innerHTML = `<div class="deck" id="deck">${P.map(p => `<button type="button" class="dcard" data-case="${p.id}"><span class="pic"><img src="${img(p.id)}" alt="" width="540" height="1080" loading="lazy" decoding="async"></span><span class="meta"><b>${p.name}</b><span class="go" data-v="see">Ver caso</span></span><span class="k mono" data-pk="${p.id}"></span></button>`).join('')}</div><div class="deck-foot"><div class="dots">${P.map(() => '<i></i>').join('')}</div><span class="swipe mono"><span data-v="swipe">Desliza</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></div>`;
-rows.after(wrap);
-const deck = $('#deck', wrap), dcards = $$('.dcard', deck), dots = $$('.dots i', wrap);
-const fan = () => {
-  const mid = innerWidth / 2; let best = 0, bd = 1e9;
-  dcards.forEach((c, i) => {
-    const r = c.getBoundingClientRect(), d = (r.left + r.width / 2 - mid) / r.width, a = Math.abs(d);
-    c.style.transform = `rotate(${(d * 7).toFixed(2)}deg) translateY(${(a * 22).toFixed(1)}px) scale(${(1 - Math.min(a, 1.5) * .07).toFixed(3)})`;
-    c.style.opacity = (1 - Math.min(a, 1.2) * .3).toFixed(2);
-    if (a < bd) { bd = a; best = i; }
+const ps = document.createElement('div'); ps.className = 'pstack';
+ps.innerHTML = P.map((p, i) => `<article class="pcard" style="--i:${i}"><button type="button" data-case="${p.id}"><span class="pc-top mono"><span>0${i + 1} / 0${P.length}</span><span data-pk="${p.id}"></span></span><h3>${p.name}</h3><span class="pc-go"><i>→</i><span data-v="see">Ver caso</span></span><span class="pc-shot"><img src="${img(p.id)}" alt="" width="540" height="1080" loading="lazy" decoding="async"></span><span class="shade"></span></button></article>`).join('');
+rows.after(ps);
+const pcards = $$('.pcard', ps);
+const stackFx = () => {
+  if (ps.offsetParent === null) return;
+  pcards.forEach((c, i) => {
+    const r = c.getBoundingClientRect(), nx = pcards[i + 1];
+    // la foto sube un poco al entrar
+    const enter = clamp((innerHeight - r.top) / (innerHeight * .7));
+    c.style.setProperty('--ly', ((1 - enter) * 60).toFixed(1) + 'px');
+    // la carta de atrás se encoge y oscurece cuando la siguiente la tapa
+    let cover = 0;
+    if (nx) { const nr = nx.getBoundingClientRect(); cover = clamp((r.bottom - nr.top) / r.height); }
+    c.style.transform = `scale(${(1 - cover * .08).toFixed(4)})`;
+    c.style.setProperty('--dim', (cover * .28).toFixed(3));
   });
-  dots.forEach((d, i) => d.classList.toggle('on', i === best));
 };
-deck.addEventListener('scroll', () => requestAnimationFrame(fan), { passive: true });
-addEventListener('resize', fan); fan();
+let sq = false;
+addEventListener('scroll', () => { if (!sq) { sq = true; requestAnimationFrame(() => { sq = false; stackFx(); }); } }, { passive: true });
+addEventListener('resize', stackFx); stackFx();
 
 /* ---------- Caso de estudio ---------- */
 const box = document.createElement('div');
@@ -157,17 +128,28 @@ const V = [
   { id: 'rotor', stars: 5, es: { t: 'Página muy rápida. Un proyecto profesional y consolidado, entregado en muy poco tiempo.', who: 'Rotor Wing Services · Aviación' }, en: { t: 'A very fast website. A professional, solid project delivered in very little time.', who: 'Rotor Wing Services · Aviation' } },
   { id: 'academy', es: { t: 'Un proyecto entregado muy rápido, con un streaming de video excelente.', who: 'Academy Alpha Trading · Educación' }, en: { t: 'A project delivered very fast, with excellent video streaming.', who: 'Academy Alpha Trading · Education' } },
 ];
-const scallop = (() => { const n = 16, R = 50, a = 2.6; let d = ''; for (let i = 0; i <= 360; i += 2) { const t = i * Math.PI / 180, r = R - a + a * Math.cos(n * t); d += (i ? 'L' : 'M') + (50 + r * Math.cos(t)).toFixed(2) + ' ' + (50 + r * Math.sin(t)).toFixed(2); } return d + 'Z'; })();
 const vs = document.createElement('section');
 vs.className = 'voices gutter'; vs.id = 'clientes';
-vs.innerHTML = `<div class="head"><h2 data-v="v_title">Clientes</h2><span class="mono" data-v="v_kicker">Lo que dijeron</span></div><div class="vgrid">${V.map(v => `<figure class="vcard" data-vid="${v.id}" style="margin:0"><svg class="scal" viewBox="0 0 100 100" aria-hidden="true"><path d="${scallop}"/></svg><div class="vin">${v.stars ? `<span class="stars" aria-label="${v.stars} de 5">★★★★★<small>${v.stars}/5</small></span>` : ''}<p class="vtext"></p><figcaption class="vwho"></figcaption></div></figure>`).join('')}</div><p class="vnote" data-v="v_note">Resumido de las reseñas de mis clientes.</p>`;
+vs.innerHTML = `<div class="head"><h2 data-v="v_title">Clientes</h2><span class="mono" data-v="v_kicker">Lo que dijeron</span></div>${V.map(v => `<figure class="vq">${v.stars ? `<div class="vstars" aria-label="${v.stars}/5">★★★★★<small>${v.stars}/5</small></div>` : ''}<p class="vtext"></p><figcaption class="vwho"><img src="${img(v.id)}" alt="" width="28" height="28" loading="lazy"><span></span></figcaption></figure>`).join('')}<p class="vnote" data-v="v_note">Resumido de las reseñas de mis clientes.</p>`;
 $('main').appendChild(vs);
-const vio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); vio.unobserve(e.target); } }), { threshold: .3 });
-$$('.vcard', vs).forEach(c => vio.observe(c));
-const fillVoices = L => $$('.vcard', vs).forEach((c, i) => { $('.vtext', c).textContent = V[i][L].t; $('.vwho', c).textContent = V[i][L].who; });
+const vqs = $$('.vq', vs);
+const fillVoices = L => vqs.forEach((q, i) => {
+  $('.vtext', q).innerHTML = V[i][L].t.split(/\s+/).map(w => `<span class="w">${w}</span>`).join(' ');
+  $('.vwho span', q).textContent = V[i][L].who; voiceFx();
+});
+const voiceFx = () => vqs.forEach(q => {
+  const ws = $$('.w', q), r = $('.vtext', q).getBoundingClientRect();
+  const p = clamp((innerHeight * .88 - r.top) / (innerHeight * .45)), n = Math.round(p * ws.length);
+  ws.forEach((w, i) => w.classList.toggle('on', i < n));
+});
+addEventListener('scroll', () => requestAnimationFrame(voiceFx), { passive: true });
+
+/* Sin sección de trading: la flecha de Proyectos baja a Clientes */
+const nx = $('#proyectos .next'); if (nx) { nx.setAttribute('href', '#clientes'); nx.setAttribute('aria-label', 'Ir a Clientes'); }
 
 /* ---------- Hablemos ---------- */
 const talk = $('#talk'); talk.href = WA;
+const splitTalk = () => { const w = $('.talk-w', talk); w.innerHTML = [...w.textContent].map((ch, i) => `<span class="l" style="transition-delay:${i * 45}ms">${ch === ' ' ? '&nbsp;' : ch}</span>`).join(''); };
 new IntersectionObserver(([e]) => { if (e.isIntersecting) talk.classList.add('in'); }, { threshold: .4 }).observe(talk);
 
 /* ---------- Barra inferior ---------- */
@@ -194,9 +176,8 @@ const applyLang = () => {
   const L = lang(), t = T[L];
   $$('[data-v]').forEach(el => { if (t[el.dataset.v]) el.textContent = t[el.dataset.v]; });
   $$('[data-pk]').forEach(el => { el.textContent = byId(el.dataset.pk)[L].kind; });
-  icards.forEach((c, i) => c.setAttribute('aria-label', t.open + ' ' + P[i].name));
   fillVoices(L);
-  if (typedOnce) typeIt();
+  splitTalk();
   if (current) fill(current);
   placePill();
 };
