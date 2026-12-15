@@ -40,14 +40,18 @@ if (reduce) { pre.classList.add('gone'); ready(); }
 else {
 document.body.classList.add('locked');
 const words = LANG === 'en' ? ['Hello', 'Hola', 'Bonjour', 'Ciao', 'Olá', 'Hallo', 'مرحبا'] : ['Hola', 'Hello', 'Bonjour', 'Ciao', 'Olá', 'Hallo', 'مرحبا'];
-let i = 0;
+let i = 0, lifted = false;
+let seen = false; try { seen = sessionStorage.getItem('preSeen') === '1'; sessionStorage.setItem('preSeen', '1'); } catch (e) {}
 const next = () => {
+if (lifted) return;
 i++;
 if (i < words.length) { word.textContent = words[i]; setTimeout(next, i === 1 ? 260 : 150); }
 else lift();
 };
-setTimeout(next, 900);
+if (seen) setTimeout(() => lift(), 700); else setTimeout(next, 1100);
+pre.addEventListener('click', () => lift());
 const lift = () => {
+if (lifted) return; lifted = true;
 pre.classList.add('out');
 const t0 = performance.now(), D = 900;
 const ease = t => 1 - Math.pow(1 - t, 3);

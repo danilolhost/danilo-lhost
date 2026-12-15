@@ -16,10 +16,12 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap">
 <link rel="stylesheet" href="/styles.css">
 <link rel="stylesheet" href="/extra.css">
+<link rel="stylesheet" href="/v2.css">
 </head>
 <body>
 <div class="pre" id="pre" aria-hidden="true">
 <svg viewBox="0 0 100 100" preserveAspectRatio="none"><path id="prePath" d="M0 0 H100 V100 Q50 100 0 100 Z"/></svg>
+<svg class="sig" viewBox="0 0 100 100" aria-hidden="true"><path pathLength="1" d="M31 22C30 44 29 66 27 82"/><path pathLength="1" d="M20 27C50 12 81 26 81 51C81 75 55 88 25 82C18 80 17 74 24 72"/><circle cx="88" cy="80" r="5"/></svg>
 <span class="word" id="preWord">Hola</span>
 </div>
 <header class="hero" id="top">
@@ -44,7 +46,7 @@
 <div class="code-bar"><span class="file"><i></i>danilo.ts</span><span class="status" id="codeStatus">escribiendo…</span></div>
 <pre id="codePre"></pre>
 </div>
-<a class="scroll-hint" id="scrollHint" href="#stack" aria-label="Desliza para ver más">
+<a class="scroll-hint" id="scrollHint" href="#idea" aria-label="Desliza para ver más">
 <span class="badge">
 <span class="core"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 2v11M3.5 8.5 8 13l4.5-4.5"/></svg></span>
 </span>
@@ -75,6 +77,14 @@
 </div>
 </header>
 <main>
+<section class="idea" id="idea">
+<div class="idea-cards" id="ideaCards"></div>
+<div class="idea-copy">
+<span class="idea-k" data-v="idea_k">// idea.ts</span>
+<p class="idea-type" id="ideaType" aria-live="off"></p>
+<p class="idea-two" id="ideaTwo" data-v="idea2">Yo la convierto en código que trabaja.</p>
+</div>
+</section>
 <section class="stack gutter" id="stack">
 <div class="col">
 <h2>Stack</h2>
@@ -164,6 +174,7 @@
 </main>
 <footer class="gutter" id="contacto">
 <h2 data-i18n="ct_title">¿Construimos<br>algo <em>juntos</em>?</h2>
+<a class="talk" id="talk" href="https://wa.me/971586391275" target="_blank" rel="noopener"><span class="talk-w" data-v="talk">Hablemos</span><span class="talk-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M8 6h10v10"/></svg></span></a>
 <div class="cta-row">
 <a class="wa" href="https://wa.me/971586391275" target="_blank" rel="noopener">
 <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.3.8 3.2.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.4-.2Z"/></svg>
@@ -244,5 +255,6 @@
 <div class="cursor" id="cursor" aria-hidden="true"></div>
 <script src="/app.js"></script>
 <script src="/extra.js"></script>
+<script src="/v2.js"></script>
 </body>
 </html>
